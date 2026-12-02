@@ -7,8 +7,6 @@
 :root{--bg:#ffffff;--panel:#f5f7f9;--line:#dfe4e9;--fg:#12202b;--muted:#5d6b78;--accent:#12202b;--ok:#1f7a4d;--warn:#b25c00;--chip:#ffffff;
  --tang:#f26b21;--nestea:#1c6fd1;--eight:#8e44ad;--seven:#0f8a7a;--other:#b8860b;--notinc:#6b7783;--unsure:#c0392b;--empty:#111111;--posm:#d6338a;
  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10161b;--panel:#182028;--line:#2b3742;--fg:#e9eef2;--muted:#9aa8b4;--accent:#e9eef2;--ok:#4fc28c;--warn:#f0a44b;--chip:#10161b;--empty:#f2f2f2;--notinc:#9aa8b4;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10161b;--panel:#182028;--line:#2b3742;--fg:#e9eef2;--muted:#9aa8b4;--accent:#e9eef2;--ok:#4fc28c;--warn:#f0a44b;--chip:#10161b;--empty:#f2f2f2;--notinc:#9aa8b4;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.4}
 .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 28px;max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
@@ -47,6 +45,8 @@ input[type=text]{font:inherit;color:var(--fg);background:var(--bg);border:1px so
 #msg{min-height:20px;font-size:13px;color:var(--warn)}
 #msg.good{color:var(--ok)}
 
+:root{color-scheme:light}
+[hidden]{display:none!important}
 body{margin:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;max-width:520px;display:flex;flex-direction:column;gap:12px}
 .home{display:flex;flex-wrap:wrap;gap:12px}.home button{padding:14px 18px;font-size:15px;font-weight:600}
@@ -61,7 +61,7 @@ small.btn{font-size:12px}
 </style></head><body>
 <div class="wrap">
   <div class="top">
-    <div><h1>Aegis Labelling</h1><div class="sub">PS 2026 · Powdered Beverage · <span id="who">not signed in</span></div></div>
+    <div><h1>Aegis Labelling</h1><div class="sub">PS 2026 · Powdered Beverage · <span id="who">not signed in</span> · <span id="ver"></span></div></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="sub" id="photoInfo"></span><button id="homeBtn" hidden>Home</button><button id="outBtn" hidden>Sign out</button></div>
   </div>
   <div id="banner" class="note" hidden></div>
@@ -121,7 +121,7 @@ small.btn{font-size:12px}
   </div>
 </div>
 <script>
-const API='https://script.google.com/macros/s/AKfycbxHjytGdveMeOg5iTA4jVMlPaALuWsLx_AnxOGM-s9iwHtyJfdxUlDPOkHvVpDqvxoR/exec', APP_VERSION='1.0';
+const API='https://script.google.com/macros/s/AKfycbxHjytGdveMeOg5iTA4jVMlPaALuWsLx_AnxOGM-s9iwHtyJfdxUlDPOkHvVpDqvxoR/exec', APP_VERSION='1.1';
 const BR=[['tang','Tang','--tang'],['nestea','Nestea','--nestea'],['eight',"Eight O'Clock",'--eight'],['seven','24Seven','--seven'],['other','Other powdered juice or iced tea','--other'],['notinc','Not included','--notinc'],['unsure','Unsure','--unsure']];
 const VAR={tang:[['t1','Tier 1: Orange, Pineapple, Dalandan, Mango'],['t2','Tier 2: Calamansi, Four Seasons, Pomelo, Grape'],['tea','Tang Iced Tea'],['oth','Other Tang flavour'],['promo','Litro promo pack 4+1 or 5+1']],nestea:[['reg','Nestea regular'],['cleanse','Nestea Cleanse']]};
 const POS=[['count','Counted: front, touching the shelf'],['stack','Stacked on top: not counted'],['hang','Hanging or secondary display: not counted']];
@@ -250,5 +250,5 @@ async function act(a,photo){$('adMsg').textContent='Working…';const r=await po
 async function history(photo){const r=await post({kind:'admin',action:'history',photo});if(!r.ok){$('adMsg').textContent=r.error;return}$('adHist').hidden=false;$('adHistT').textContent='History · '+photo;const tb=$('adHistTb');headRow(tb,[['When'],['Person'],['Action'],['Boxes',1],['Tagged',1],['Added',1],['Deleted',1],['Minutes',1],['Detail']]);
   r.rows.forEach(x=>{const tr=document.createElement('tr');cell(tr,new Date(x[0]).toLocaleString());cell(tr,x[1]);cell(tr,x[2]);for(let i=3;i<8;i++)cell(tr,x[i],'n');cell(tr,x[8]);tb.appendChild(tr)});$('adHist').scrollIntoView({behavior:'smooth'})}
 $('adRef').onclick=admin;$('adFilter').onchange=photos;
-setMode('sel');if(TOKEN)signIn();else show('vSign');
+$('ver').textContent='page v'+APP_VERSION;setMode('sel');if(TOKEN)signIn();else show('vSign');
 </script></body></html>
