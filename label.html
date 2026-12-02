@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aegis Labelling</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* layout: a work bench. Photo on the left takes all the room it can; a fixed tag panel on the right; one slim status bar on top. */
+:root{--bg:#ffffff;--panel:#f5f7f9;--line:#dfe4e9;--fg:#12202b;--muted:#5d6b78;--accent:#12202b;--ok:#1f7a4d;--warn:#b25c00;--chip:#ffffff;
+ --tang:#f26b21;--nestea:#1c6fd1;--eight:#8e44ad;--seven:#0f8a7a;--other:#b8860b;--notinc:#6b7783;--unsure:#c0392b;--empty:#111111;--posm:#d6338a;
+ --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10161b;--panel:#182028;--line:#2b3742;--fg:#e9eef2;--muted:#9aa8b4;--accent:#e9eef2;--ok:#4fc28c;--warn:#f0a44b;--chip:#10161b;--empty:#f2f2f2;--notinc:#9aa8b4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161b;--panel:#182028;--line:#2b3742;--fg:#e9eef2;--muted:#9aa8b4;--accent:#e9eef2;--ok:#4fc28c;--warn:#f0a44b;--chip:#10161b;--empty:#f2f2f2;--notinc:#9aa8b4;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.4}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 28px;max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.top h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+.top .sub{color:var(--muted);font-size:13px}
+.note{background:#fff6cc;color:#5a4500;border:1px solid #ecd98a;border-radius:6px;padding:7px 10px;font-size:13px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}}
+.stagebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.stagebar .sp{flex:1}
+button{font:inherit;color:var(--fg);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible{outline:2px solid var(--nestea);outline-offset:1px}
+button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+button.primary{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stage{border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:78vh;background:var(--panel);min-width:0}
+.canvas{position:relative;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.canvas img{display:block;width:100%;max-width:none;pointer-events:none}
+.canvas svg{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{display:flex;align-items:center;gap:6px;padding:5px 9px}
+.dot{width:10px;height:10px;border-radius:2px;flex:none}
+kbd{font:600 11px var(--font);border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted);background:var(--bg)}
+.sel{font-weight:600}
+.counts{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-variant-numeric:tabular-nums}
+.counts .t{color:var(--muted)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+input[type=text]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+.help{color:var(--muted);font-size:12.5px}
+.flag{display:flex;flex-wrap:wrap;gap:6px}
+#msg{min-height:20px;font-size:13px;color:var(--warn)}
+#msg.good{color:var(--ok)}
+
+body{margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.home{display:flex;flex-wrap:wrap;gap:12px}.home button{padding:14px 18px;font-size:15px;font-weight:600}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--line)}
+.pill.cal{background:#fff0c2;color:#6b4e00}.pill.rev{background:#d9e8ff;color:#0b3d91}.pill.lab{background:#d8f1e3;color:#12573a}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right}.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.tot{display:flex;flex-wrap:wrap;gap:10px}.tot div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px}.tot b{display:block;font-size:20px}
+h2.sec{font-size:15px;margin:14px 0 6px}
+#saveState{font-size:12.5px;color:var(--muted)}
+small.btn{font-size:12px}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Aegis Labelling</h1><div class="sub">PS 2026 · Powdered Beverage · <span id="who">not signed in</span></div></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="sub" id="photoInfo"></span><button id="homeBtn" hidden>Home</button><button id="outBtn" hidden>Sign out</button></div>
+  </div>
+  <div id="banner" class="note" hidden></div>
+
+  <div id="vSign" class="card" hidden>
+    <b>Sign in</b><div class="help">Use your Aegis token. You can open this page only if the admin has marked you for labelling.</div>
+    <input type="text" id="tok" placeholder="Your Aegis token" autocomplete="off" autocapitalize="characters" aria-label="Aegis token">
+    <button class="primary" id="signBtn">Sign in</button><div id="signMsg" class="help" role="status"></div>
+  </div>
+
+  <div id="vHome" hidden>
+    <div class="home"><button class="primary" id="goLabel">Get next photo to label</button><button id="goReview" hidden>Get next photo to review</button><button id="goAdmin" hidden>Tracker (admin)</button></div>
+    <div id="homeMsg" class="help" style="margin-top:12px" role="status"></div>
+    <div class="help" style="margin-top:12px;max-width:640px">You get one photo at a time. Finish it, or release it, before the next one is given. Your work is saved as you go. A photo left untouched for <span id="lh">24</span> hours goes back to the pool for someone else, with your work so far kept.</div>
+  </div>
+
+  <div id="vWork" hidden>
+  <div class="bench">
+    <div style="min-width:0">
+      <div class="stagebar">
+        <button id="mSel" class="on" title="Click a box, or drag over several">Select <kbd>S</kbd></button>
+        <button id="mDraw" title="Drag to draw a new box">Draw box <kbd>D</kbd></button>
+        <button id="selUn" title="Select every box that has no brand yet">Select untagged</button>
+        <button id="del" title="Delete the selected boxes">Delete <kbd>Del</kbd></button>
+        <button id="undo">Undo <kbd>Z</kbd></button>
+        <span class="sp"></span>
+        <span class="sub">Zoom</span><button id="zo" aria-label="Zoom out" title="Zoom out (− key)">−</button><span id="zv" class="sub">100%</span><button id="zi" aria-label="Zoom in" title="Zoom in (+ key)">+</button><button id="fit" title="Show the whole photo (F key)">Fit <kbd>F</kbd></button>
+      </div>
+      <div class="stage" id="stage"><div class="canvas" id="canvas"><img id="img" alt="Shelf photo being labelled"><svg id="svg" preserveAspectRatio="none"></svg></div></div>
+      <div class="help" style="margin-top:6px">Zoom: the + and − buttons or keys, or hold Ctrl and roll the mouse wheel over the photo. Scroll to move around when zoomed in.</div>
+      <div id="msg" role="status"></div>
+    </div>
+    <div class="panel">
+      <div><span class="pill" id="modePill"></span> <span id="saveState"></span></div>
+      <div><h2>Selected</h2><div class="sel" id="selInfo">Nothing selected</div><div class="help">Click a box, hold Shift to add more, or drag across a whole row.</div></div>
+      <div><h2>What is it</h2><div class="opts" id="oKind"></div><div class="help" style="margin-top:6px">POSM = wobblers, shelf talkers, promo and sale tags, price tags, signs.</div></div>
+      <div id="brWrap"><h2>Brand</h2><div class="opts" id="oBrand"></div><div id="otherWrap" hidden style="margin-top:6px"><input type="text" id="otherName" placeholder="Type the brand name, e.g. Zesto" aria-label="Other brand name"></div></div>
+      <div id="varWrap"><h2>Variant</h2><div class="opts" id="oVar"></div></div>
+      <div id="posWrap"><h2>Position</h2><div class="opts" id="oPos"></div></div>
+      <div id="frWrap"><h2>Inside a frame or strip owned by</h2><div class="opts" id="oFrame"></div></div>
+      <div class="help" id="skipNote" hidden>Nothing more to tag for this item.</div>
+      <div><h2>This photo</h2><div class="counts" id="counts"></div><div class="bar" style="margin-top:8px"><i id="prog" style="width:0%"></i></div></div>
+      <div><h2>Problem with the photo</h2><div class="flag" id="oFlag"></div></div>
+      <button class="primary" id="done">Mark photo as done</button>
+      <div><button id="relBtn">I cannot finish this photo</button>
+        <div id="relBox" hidden style="margin-top:8px;display:flex;flex-direction:column;gap:6px"><input type="text" id="relWhy" placeholder="Reason (optional)" aria-label="Reason for releasing"><div style="display:flex;gap:6px"><button id="relYes">Release it to the pool</button><button id="relNo">Keep working</button></div></div></div>
+    </div>
+  </div></div>
+
+  <div id="vAdmin" hidden>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button id="adRef">Refresh</button><a id="adSheet" href="#" target="_blank" rel="noopener">Open the tracker sheet</a><span id="adMsg" class="help" role="status"></span></div>
+    <h2 class="sec">Progress</h2><div class="tot" id="adTot"></div>
+    <h2 class="sec">People</h2><div class="scroll"><table id="adPeople"></table></div>
+    <div class="help" style="margin-top:6px">Change % = share of a person's boxes that the reviewer had to correct, on their reviewed photos. Lower is better. Judge on this before speed.</div>
+    <h2 class="sec">Photos <select id="adFilter" aria-label="Filter by status"></select></h2><div class="scroll"><table id="adPhotos"></table></div>
+    <div id="adHist" hidden><h2 class="sec" id="adHistT"></h2><div class="scroll"><table id="adHistTb"></table></div></div>
+  </div>
+</div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbxHjytGdveMeOg5iTA4jVMlPaALuWsLx_AnxOGM-s9iwHtyJfdxUlDPOkHvVpDqvxoR/exec', APP_VERSION='1.0';
+const BR=[['tang','Tang','--tang'],['nestea','Nestea','--nestea'],['eight',"Eight O'Clock",'--eight'],['seven','24Seven','--seven'],['other','Other powdered juice or iced tea','--other'],['notinc','Not included','--notinc'],['unsure','Unsure','--unsure']];
+const VAR={tang:[['t1','Tier 1: Orange, Pineapple, Dalandan, Mango'],['t2','Tier 2: Calamansi, Four Seasons, Pomelo, Grape'],['tea','Tang Iced Tea'],['oth','Other Tang flavour'],['promo','Litro promo pack 4+1 or 5+1']],nestea:[['reg','Nestea regular'],['cleanse','Nestea Cleanse']]};
+const POS=[['count','Counted: front, touching the shelf'],['stack','Stacked on top: not counted'],['hang','Hanging or secondary display: not counted']];
+const FR=[['none','No frame or strip'],['tang','Tang'],['nestea','Nestea'],['other','Another brand']];
+const PLAIN=['notinc','unsure'];   // brand alone is the whole label: no variant, position or frame
+const KIND=[['pack','Pack'],['empty','Empty space'],['posm','POSM, not a product']];
+const FLAGS=[['blur','Blurry'],['angle','Too angled'],['notcat','Not this category'],['dup','Repeats another photo']];
+
+const $=id=>document.getElementById(id), svg=$('svg'), NS='http://www.w3.org/2000/svg';
+let TOKEN='', ME=null, mode='sel', zoom=1, sel=new Set(), hist=[], drag=null, W=null;   // W = the photo being worked on
+let dirty=false, saving=false, saveT=null, lastAct=Date.now(), tick=null;
+try{TOKEN=localStorage.getItem('aegisLabelToken')||''}catch(e){}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+async function post(body){try{const r=await fetch(API,{method:'POST',body:JSON.stringify({...body,token:TOKEN})});return await r.json()}catch(e){return {ok:false,net:true,error:'Could not reach the server. Check your connection and try again.'}}}
+function show(v){for(const k of ['vSign','vHome','vWork','vAdmin'])$(k).hidden=k!==v;$('homeBtn').hidden=v==='vSign'||v==='vHome';$('outBtn').hidden=v==='vSign';if(v!=='vWork')$('photoInfo').textContent=''}
+function banner(t){$('banner').hidden=!t;$('banner').textContent=t||''}
+function say(t,good){$('msg').textContent=t||'';$('msg').className=good?'good':''}
+function signOut(msg){TOKEN='';ME=null;try{localStorage.removeItem('aegisLabelToken')}catch(e){}$('who').textContent='not signed in';banner('');show('vSign');$('signMsg').textContent=msg||''}
+async function signIn(){$('signMsg').textContent='Signing in…';const r=await post({kind:'login'});if(!r.ok){if(r.net){$('signMsg').textContent=r.error;show('vSign');return}signOut(r.error);return}
+  ME=r;try{localStorage.setItem('aegisLabelToken',TOKEN)}catch(e){}$('who').textContent=r.name;$('goLabel').hidden=!r.can.label;$('goReview').hidden=!r.can.review;$('goAdmin').hidden=!r.can.admin;$('lh').textContent=r.lockHours;$('signMsg').textContent='';home('')}
+function home(m){W=null;clearInterval(tick);banner('');show('vHome');$('homeMsg').textContent=m||''}
+async function getNext(kind){$('homeMsg').textContent='Getting your photo…';show('vHome');const r=await post({kind:'next',mode:kind});
+  if(!r.ok){if(r.signout){signOut(r.error);return}$('homeMsg').textContent=r.error;return}
+  if(r.kind==='none'){$('homeMsg').textContent=r.note;return}
+  W={kind:r.kind,photo:r.photo,store:r.store,boxes:r.boxes,flags:r.flags||[],nid:r.boxes.reduce((m,b)=>Math.max(m,b.id),-1)+1,deleted:0,seconds:0,next:kind};
+  sel.clear();hist=[];dirty=false;lastAct=Date.now();$('img').onload=()=>{fit();draw()};$('img').src=r.image;
+  $('modePill').textContent=r.kind==='calibration'?'Calibration photo':r.kind==='review'?'Review':'Labelling';$('modePill').className='pill '+(r.kind==='calibration'?'cal':r.kind==='review'?'rev':'lab');
+  $('done').textContent=r.kind==='review'?'Mark as reviewed':'Mark photo as done';$('relBtn').hidden=r.kind==='calibration';$('relBox').hidden=true;$('saveState').textContent='';
+  banner(r.note||'');say('');show('vWork');draw();clearInterval(tick);tick=setInterval(()=>{if(W&&!document.hidden&&Date.now()-lastAct<90000)W.seconds++},1000)}
+function touch(){lastAct=Date.now();dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>save(false),4000);$('saveState').textContent='Not saved yet'}
+async function save(done){if(!W)return null;if(saving){if(!done){clearTimeout(saveT);saveT=setTimeout(()=>save(false),2000);return null}await new Promise(r=>{const t=setInterval(()=>{if(!saving){clearInterval(t);r()}},150)})}
+  saving=true;clearTimeout(saveT);dirty=false;$('saveState').textContent='Saving…';const w=W;
+  const r=await post({kind:'save',mode:w.kind,photo:w.photo,boxes:w.boxes,flags:w.flags,done:!!done,stats:{seconds:w.seconds,deleted:w.deleted}});saving=false;
+  if(!r.ok){dirty=true;$('saveState').textContent='NOT SAVED';if(r.signout){signOut(r.error);return r}if(r.lost){home(r.error);return r}say(r.error+' Your work is still on this screen: do not close the page.');if(!done)saveT=setTimeout(()=>save(false),15000);return r}
+  $('saveState').textContent='Saved '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});return r}
+function snap(){hist.push(JSON.stringify({boxes:W.boxes,flags:W.flags,deleted:W.deleted}));if(hist.length>40)hist.shift()}
+function colour(b){if(b.kind==='empty')return css('--empty');if(b.kind==='posm')return css('--posm');const r=BR.find(x=>x[0]===b.brand);return r?css(r[2]):'#c8ff3d'}
+function draw(){if(!W)return;const im=$('img'),pw=im.naturalWidth||1000,ph=im.naturalHeight||1000;W.w=pw;W.h=ph;svg.setAttribute('viewBox',`0 0 ${pw} ${ph}`);svg.textContent='';const sw=Math.max(2,pw/420);
+  for(const b of W.boxes){const r=document.createElementNS(NS,'rect'),c=colour(b),tagged=b.kind!=='pack'||b.brand;
+    r.setAttribute('x',b.x);r.setAttribute('y',b.y);r.setAttribute('width',b.w);r.setAttribute('height',b.h);r.dataset.id=b.id;
+    r.setAttribute('stroke',c);r.setAttribute('stroke-width',sel.has(b.id)?sw*2.2:sw);r.setAttribute('fill',c);
+    r.setAttribute('fill-opacity',sel.has(b.id)?.38:(tagged?(b.pos==='count'&&b.kind==='pack'&&!PLAIN.includes(b.brand)?.16:.04):0));
+    if(!tagged)r.setAttribute('stroke-dasharray',`${sw*3} ${sw*2}`);else if(b.pos!=='count'||b.kind!=='pack'||PLAIN.includes(b.brand))r.setAttribute('stroke-dasharray',`${sw} ${sw*1.5}`);
+    svg.appendChild(r);
+    if(b.frame!=='none'){const t=document.createElementNS(NS,'rect');t.setAttribute('x',b.x);t.setAttribute('y',b.y+b.h-sw*2.5);t.setAttribute('width',b.w);t.setAttribute('height',sw*2.5);t.setAttribute('fill',b.frame==='tang'?css('--tang'):b.frame==='nestea'?css('--nestea'):css('--other'));t.setAttribute('pointer-events','none');svg.appendChild(t)}}
+  if(drag&&drag.rect){const d=drag.rect,r=document.createElementNS(NS,'rect');r.setAttribute('x',d.x);r.setAttribute('y',d.y);r.setAttribute('width',d.w);r.setAttribute('height',d.h);r.setAttribute('fill',mode==='draw'?'#ffffff':'#1c6fd1');r.setAttribute('fill-opacity',.18);r.setAttribute('stroke',mode==='draw'?'#ffffff':'#1c6fd1');r.setAttribute('stroke-width',sw);r.setAttribute('pointer-events','none');svg.appendChild(r)}
+  panel()}
+function opt(el,list,get,set,dots){el.textContent='';list.forEach((o,i)=>{const b=document.createElement('button');b.type='button';const v=get();if(v===o[0])b.className='on';
+    if(dots&&o[2]){const d=document.createElement('span');d.className='dot';d.style.background=`var(${o[2]})`;b.appendChild(d)}
+    b.appendChild(document.createTextNode(o[1]));if(dots){const k=document.createElement('kbd');k.textContent=i+1;b.appendChild(k)}
+    b.addEventListener('click',()=>set(o[0]));el.appendChild(b)})}
+function common(k){const bs=W.boxes.filter(b=>sel.has(b.id));if(!bs.length)return null;const v=bs[0][k];return bs.every(b=>b[k]===v)?v:null}
+function apply(k,v){if(!W)return;const bs=W.boxes.filter(b=>sel.has(b.id));if(!bs.length){say('Select one or more boxes first.');return}snap();
+  for(const b of bs){b[k]=v;if(k==='brand'){b.kind='pack';if(!(VAR[v]||[]).some(x=>x[0]===b.variant))b.variant='';if(v!=='other')b.name='';if(PLAIN.includes(v)){b.pos='count';b.frame='none'}}if(k==='kind'&&v!=='pack'){b.brand='';b.variant='';b.name='';b.pos='count';if(v==='posm')b.frame='none'}}
+  touch();say('');draw()}
+function panel(){const bs=W.boxes.filter(b=>sel.has(b.id)),n=bs.length;
+  $('selInfo').textContent=n?`${n} box${n>1?'es':''} selected`:'Nothing selected';
+  opt($('oKind'),KIND,()=>common('kind'),v=>apply('kind',v));opt($('oBrand'),BR,()=>common('brand'),v=>apply('brand',v),true);
+  const br=common('brand');$('otherWrap').hidden=br!=='other';if(br==='other'&&document.activeElement!==$('otherName'))$('otherName').value=common('name')||'';
+  const vs=VAR[br]||[];$('varWrap').hidden=!vs.length;opt($('oVar'),vs,()=>common('variant'),v=>apply('variant',v));
+  const plain=n>0&&bs.every(b=>PLAIN.includes(b.brand)||b.kind==='posm'),nonPack=n>0&&bs.every(b=>b.kind!=='pack'),allEmpty=n>0&&bs.every(b=>b.kind==='empty');
+  $('brWrap').hidden=nonPack;if(nonPack)$('varWrap').hidden=true;$('posWrap').hidden=plain||allEmpty;$('frWrap').hidden=plain;$('skipNote').hidden=!plain;
+  opt($('oPos'),POS,()=>common('pos'),v=>apply('pos',v));opt($('oFrame'),FR,()=>common('frame'),v=>apply('frame',v));
+  const un=W.boxes.filter(b=>b.kind==='pack'&&!b.brand).length,tot=W.boxes.length,c=$('counts');c.textContent='';
+  const row=(t,v)=>{const a=document.createElement('span');a.className='t';a.textContent=t;const b=document.createElement('span');b.textContent=v;c.append(a,b)};
+  row('Boxes',tot);row('Still untagged',un);
+  for(const r of BR){const k=W.boxes.filter(b=>b.brand===r[0]);if(k.length)row(r[1],PLAIN.includes(r[0])?`${k.length}`:`${k.filter(b=>b.pos==='count').length} counted · ${k.filter(b=>b.pos!=='count').length} not`)}
+  const em=W.boxes.filter(b=>b.kind==='empty').length;if(em)row('Empty spaces',em);const pm=W.boxes.filter(b=>b.kind==='posm').length;if(pm)row('POSM, not a product',pm);
+  $('prog').style.width=(tot?Math.round(100*(tot-un)/tot):0)+'%';
+  const f=$('oFlag');f.textContent='';FLAGS.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o[1];if(W.flags.includes(o[0]))b.className='on';b.addEventListener('click',()=>{snap();W.flags=W.flags.includes(o[0])?W.flags.filter(x=>x!==o[0]):[...W.flags,o[0]];touch();draw()});f.appendChild(b)});
+  $('photoInfo').textContent=`${W.store} · ${W.photo}`}
+function pt(e){const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W.w,y:(e.clientY-r.top)/r.height*W.h}}
+svg.addEventListener('pointerdown',e=>{if(!W)return;svg.setPointerCapture(e.pointerId);const a=pt(e),id=e.target.dataset&&e.target.dataset.id;drag={a,id:id==null?null:+id,shift:e.shiftKey,moved:false,rect:null};lastAct=Date.now()});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const b=pt(e),a=drag.a;if(Math.abs(b.x-a.x)+Math.abs(b.y-a.y)>W.w/120)drag.moved=true;if(drag.moved){drag.rect={x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)};draw()}});
+svg.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
+  if(mode==='draw'){if(d.rect&&d.rect.w>8&&d.rect.h>8){snap();const r=d.rect,nb={id:W.nid++,x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.w),h:Math.round(r.h),kind:'pack',brand:'',variant:'',pos:'count',frame:'none',name:'',src:'hand'};W.boxes.push(nb);sel=new Set([nb.id]);touch();say('Box added. Now tag it.',true)}draw();return}
+  if(d.moved&&d.rect){const r=d.rect;if(!d.shift)sel.clear();for(const b of W.boxes){const cx=b.x+b.w/2,cy=b.y+b.h/2;if(cx>=r.x&&cx<=r.x+r.w&&cy>=r.y&&cy<=r.y+r.h)sel.add(b.id)}}
+  else if(d.id!=null){if(d.shift){sel.has(d.id)?sel.delete(d.id):sel.add(d.id)}else sel=new Set([d.id])}else if(!d.shift)sel.clear();
+  say('');draw()});
+function setMode(m){mode=m;$('mSel').className=m==='sel'?'on':'';$('mDraw').className=m==='draw'?'on':'';svg.style.cursor=m==='draw'?'crosshair':'default'}
+function del(){if(!W)return;if(!sel.size){say('Select the boxes to delete first.');return}snap();W.deleted+=sel.size;W.boxes=W.boxes.filter(b=>!sel.has(b.id));sel.clear();touch();draw()}
+function undo(){if(!W)return;const h=hist.pop();if(!h){say('Nothing to undo.');return}const o=JSON.parse(h);W.boxes=o.boxes;W.flags=o.flags;W.deleted=o.deleted;sel.clear();touch();draw()}
+function fit(){if(!W)return;const st=$('stage'),im=$('img'),h=Math.max(320,window.innerHeight*0.76);setZoom(Math.min(1,h/(st.clientWidth*(im.naturalHeight||1)/(im.naturalWidth||1))))}
+function setZoom(z,cx,cy){const st=$('stage'),cv=$('canvas'),r0=cv.getBoundingClientRect(),sr=st.getBoundingClientRect();
+  if(cx==null){cx=sr.left+st.clientWidth/2;cy=sr.top+st.clientHeight/2}
+  const fx=r0.width?(cx-r0.left)/r0.width:.5,fy=r0.height?(cy-r0.top)/r0.height:.5;
+  zoom=Math.min(5,Math.max(.2,z));cv.style.width=(zoom*100)+'%';$('zv').textContent=Math.round(zoom*100)+'%';
+  const r1=cv.getBoundingClientRect();st.scrollLeft+=r1.left+fx*r1.width-cx;st.scrollTop+=r1.top+fy*r1.height-cy}
+$('stage').addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY)},{passive:false});
+$('mSel').onclick=()=>setMode('sel');$('mDraw').onclick=()=>setMode('draw');$('del').onclick=del;$('undo').onclick=undo;
+$('selUn').onclick=()=>{sel=new Set(W.boxes.filter(b=>b.kind==='pack'&&!b.brand).map(b=>b.id));say(sel.size?'':'No untagged boxes left.',true);draw()};
+$('fit').onclick=fit;$('zi').onclick=()=>setZoom(zoom*1.25);$('zo').onclick=()=>setZoom(zoom/1.25);
+$('otherName').addEventListener('input',e=>{for(const b of W.boxes)if(sel.has(b.id)&&b.brand==='other')b.name=e.target.value;touch()});
+$('done').onclick=async()=>{const un=W.boxes.filter(b=>b.kind==='pack'&&!b.brand).length,noName=W.boxes.filter(b=>b.brand==='other'&&!String(b.name||'').trim()).length,noVar=W.boxes.filter(b=>VAR[b.brand]&&!b.variant).length;
+  if(un){say(`${un} box${un>1?'es have':' has'} no brand yet. Use "Select untagged" to find them.`);return}
+  if(noName){say(`${noName} box${noName>1?'es':''} tagged Other still need the brand name typed.`);return}
+  if(noVar){say(`${noVar} Tang or Nestea box${noVar>1?'es':''} still need a variant.`);return}
+  $('done').disabled=true;const nx=W.next,r=await save(true);$('done').disabled=false;if(r&&r.ok&&r.done){clearInterval(tick);W=null;await getNext(nx);if(!W)$('homeMsg').textContent='Saved. '+$('homeMsg').textContent}};
+$('relBtn').onclick=()=>{$('relBox').hidden=false};$('relNo').onclick=()=>{$('relBox').hidden=true};
+$('relYes').onclick=async()=>{if(dirty)await save(false);const r=await post({kind:'release',photo:W.photo,reason:$('relWhy').value});if(!r.ok){say(r.error);return}$('relWhy').value='';home('Photo released to the pool.')};
+$('homeBtn').onclick=async()=>{if(W&&dirty)await save(false);home(W?'Your photo is saved and still open under your name. Click the button to continue it.':'')};
+$('outBtn').onclick=async()=>{if(W&&dirty)await save(false);signOut('')};
+$('signBtn').onclick=()=>{TOKEN=$('tok').value.trim().toUpperCase();if(!TOKEN){$('signMsg').textContent='Type your token first.';return}signIn()};
+$('tok').addEventListener('keydown',e=>{if(e.key==='Enter')$('signBtn').click()});
+$('goLabel').onclick=()=>getNext('label');$('goReview').onclick=()=>getNext('review');$('goAdmin').onclick=()=>admin();
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||$('vWork').hidden||!W)return;const k=e.key.toLowerCase();lastAct=Date.now();
+  if(k>='1'&&k<='7'){apply('brand',BR[+k-1][0]);e.preventDefault()}else if(k==='s')setMode('sel');else if(k==='d')setMode('draw');else if(k==='delete'||k==='backspace'){del();e.preventDefault()}else if(k==='z')undo();else if(k==='+'||k==='=')setZoom(zoom*1.25);else if(k==='-')setZoom(zoom/1.25);else if(k==='f')fit();else if(k==='escape'){sel.clear();draw()}});
+window.addEventListener('beforeunload',e=>{if(W&&dirty){e.preventDefault();e.returnValue=''}});
+/* ---- admin ---- */
+let AD=null;
+function cell(tr,v,cls){const td=document.createElement('td');if(cls)td.className=cls;if(v instanceof Node)td.appendChild(v);else td.textContent=v==null?'':v;tr.appendChild(td);return td}
+function headRow(tb,hs){tb.textContent='';const tr=document.createElement('tr');hs.forEach(h=>{const th=document.createElement('th');th.textContent=h[0];if(h[1])th.className='n';tr.appendChild(th)});tb.appendChild(tr)}
+async function admin(){show('vAdmin');banner('');$('adMsg').textContent='Loading…';const r=await post({kind:'admin',action:'summary'});if(!r.ok){$('adMsg').textContent=r.error;if(r.signout)signOut(r.error);return}AD=r;$('adMsg').textContent='Updated '+new Date().toLocaleTimeString();$('adSheet').href=r.tracker;
+  const t=$('adTot');t.textContent='';const order=[['Open','Waiting'],['Labelling','Being labelled'],['Labelled','Waiting for review'],['Reviewing','Being reviewed'],['Reviewed','Reviewed'],['Redo','Sent back']];
+  order.forEach(o=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=r.totals[o[0]]||0;d.append(b,document.createTextNode(o[1]));t.appendChild(d)});
+  const d=document.createElement('div'),b=document.createElement('b');b.textContent=r.calibration;d.append(b,document.createTextNode('Calibration photos'));t.appendChild(d);
+  const pt=$('adPeople');headRow(pt,[['Person'],['Calibration done',1],['Photos labelled',1],['Boxes',1],['Added by hand',1],['Deleted',1],['Minutes',1],['Min per photo',1],['Photos checked',1],['Change %',1],['Reviews done',1],['Open now'],['Last active']]);
+  r.people.sort((a,b)=>a.name<b.name?-1:1).forEach(p=>{const tr=document.createElement('tr');cell(tr,p.name);cell(tr,p.calib,'n');cell(tr,p.labelled,'n');cell(tr,p.boxes,'n');cell(tr,p.added,'n');cell(tr,p.deleted,'n');cell(tr,Math.round(p.minutes),'n');cell(tr,p.labelled?(p.minutes/p.labelled).toFixed(1):'','n');cell(tr,p.checked,'n');cell(tr,p.changedOf?(100*p.changed/p.changedOf).toFixed(1)+'%':'','n');cell(tr,p.reviews,'n');cell(tr,p.open);cell(tr,p.last?new Date(p.last).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'');pt.appendChild(tr)});
+  if(!r.people.length){const tr=document.createElement('tr');const td=cell(tr,'Nobody has started yet.');td.colSpan=13;pt.appendChild(tr)}
+  const f=$('adFilter'),keep=f.value;f.textContent='';['All','Labelling','Labelled','Reviewing','Reviewed','Redo','Open'].forEach(s=>{const o=document.createElement('option');o.textContent=s;f.appendChild(o)});f.value=keep||'All';photos()}
+function photos(){const tb=$('adPhotos'),want=$('adFilter').value;headRow(tb,[['Photo'],['Store'],['Batch',1],['Status'],['Labeller'],['Reviewer'],['Boxes',1],['Change %',1],['Flags'],['Idle hours',1],['']]);
+  AD.photos.filter(p=>want==='All'||p[4]===want).forEach(p=>{const tr=document.createElement('tr');cell(tr,p[0]);cell(tr,p[1]);cell(tr,p[2],'n');cell(tr,p[4]+(p[3]?' (calibration)':''));cell(tr,p[5]);cell(tr,p[6]);cell(tr,p[7],'n');cell(tr,p[8]===''?'':p[8]+'%','n');cell(tr,p[9]);cell(tr,p[10],'n');
+    const box=document.createElement('span');const mk=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.style.marginRight='4px';b.style.padding='3px 8px';b.onclick=fn;box.appendChild(b)};
+    mk('History',()=>history(p[0]));if(p[4]==='Labelling'||p[4]==='Reviewing')mk('Release',()=>act('release',p[0]));if(p[4]==='Labelled'||p[4]==='Reviewed'||p[4]==='Reviewing')mk('Send back',()=>act('redo',p[0]));cell(tr,box);tb.appendChild(tr)})}
+async function act(a,photo){$('adMsg').textContent='Working…';const r=await post({kind:'admin',action:a,photo});if(!r.ok){$('adMsg').textContent=r.error;return}admin()}
+async function history(photo){const r=await post({kind:'admin',action:'history',photo});if(!r.ok){$('adMsg').textContent=r.error;return}$('adHist').hidden=false;$('adHistT').textContent='History · '+photo;const tb=$('adHistTb');headRow(tb,[['When'],['Person'],['Action'],['Boxes',1],['Tagged',1],['Added',1],['Deleted',1],['Minutes',1],['Detail']]);
+  r.rows.forEach(x=>{const tr=document.createElement('tr');cell(tr,new Date(x[0]).toLocaleString());cell(tr,x[1]);cell(tr,x[2]);for(let i=3;i<8;i++)cell(tr,x[i],'n');cell(tr,x[8]);tb.appendChild(tr)});$('adHist').scrollIntoView({behavior:'smooth'})}
+$('adRef').onclick=admin;$('adFilter').onchange=photos;
+setMode('sel');if(TOKEN)signIn();else show('vSign');
+</script></body></html>
